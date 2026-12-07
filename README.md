@@ -1,6 +1,9 @@
 # FixPoint — Barangay Matiao Streetlight & Road Issue Reporter
 
-A full-stack civic issue reporting and tracking web application for **Barangay Matiao, City of Mati, Davao Oriental**, built with **React 19 + Vite + Tailwind CSS v4** and **Supabase (PostgreSQL, Auth, Row Level Security, Realtime)**.
+**Live App (Vercel):** https://fixpoint-red.vercel.app  
+**Repository (GitHub):** https://github.com/delimamelkins-source/fixpoint
+
+A full-stack civic issue reporting and tracking web application for **Barangay Matiao, City of Mati, Davao Oriental**, built with **React 19 + Vite + Tailwind CSS v4** and **Supabase (PostgreSQL, Auth, Row Level Security, Realtime, Private Storage)**.
 
 ## Key Features
 - **Authentication & Role-Based Access (`resident` vs `admin`):** Enforced in both UI and PostgreSQL RLS + column-level guard triggers.
