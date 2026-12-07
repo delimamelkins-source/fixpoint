@@ -1,0 +1,212 @@
+import { useState } from 'react'
+import { Lamp, AlertCircle, Loader2, CheckCircle2 } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
+import { isSupabaseConfigured } from '../lib/supabase'
+
+export default function AuthPage() {
+  const { signIn, signUp } = useAuth()
+  const [mode, setMode] = useState('login') // 'login' | 'register'
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [fullName, setFullName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setError('')
+    setNotice('')
+
+    if (!isSupabaseConfigured) {
+      setError('Supabase is not configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local.')
+      return
+    }
+
+    if (mode === 'register' && fullName.trim().length < 2) {
+      setError('Please enter your full name (at least 2 characters).')
+      return
+    }
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters.')
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      if (mode === 'register') {
+        const res = await signUp({ email, password, fullName, phone })
+        if (!res.session) {
+          setNotice('Account created! Check your email to confirm, or sign in if email confirmation is disabled.')
+          setMode('login')
+        }
+      } else {
+        await signIn({ email, password })
+      }
+    } catch (err) {
+      setError(err.message || 'Authentication failed. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-neutral-950 px-4 py-10">
+      <div className="w-full max-w-md">
+        {/* Brand Header */}
+        <div className="mb-6 flex flex-col items-center text-center">
+          <div className="mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-3xl bg-white p-2 shadow-lg shadow-amber-300/15">
+            <img
+              src="/fixpoint-logo.png"
+              alt="FixPoint Logo"
+              className="h-full w-full object-contain"
+            />
+          </div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-white">
+            FixPoint · Matiao
+          </h1>
+          <p className="mt-1 text-sm text-neutral-400">
+            Barangay Matiao, City of Mati, Davao Oriental
+          </p>
+        </div>
+
+        {/* Config Reminder */}
+        {!isSupabaseConfigured && (
+          <div className="mb-4 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 text-xs text-amber-200">
+            <p className="font-bold">Connect Supabase to sign in</p>
+            <p className="mt-1 text-amber-200/80">
+              Copy <code className="rounded bg-neutral-900 px-1 py-0.5">.env.example</code> to{' '}
+              <code className="rounded bg-neutral-900 px-1 py-0.5">.env.local</code> and add your
+              Supabase URL and Anon Key, then restart Vite.
+            </p>
+          </div>
+        )}
+
+        {/* Auth Card */}
+        <div className="rounded-3xl border border-neutral-800 bg-neutral-900 p-6 shadow-2xl">
+          {/* Mode Toggle Pills */}
+          <div className="mb-6 grid grid-cols-2 gap-1 rounded-full bg-neutral-950 p-1">
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login')
+                setError('')
+              }}
+              className={`rounded-full py-2 text-sm font-bold transition cursor-pointer ${
+                mode === 'login'
+                  ? 'bg-amber-300 text-neutral-950'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('register')
+                setError('')
+              }}
+              className={`rounded-full py-2 text-sm font-bold transition cursor-pointer ${
+                mode === 'register'
+                  ? 'bg-amber-300 text-neutral-950'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              Register
+            </button>
+          </div>
+
+          {error && (
+            <div className="mb-4 flex items-start gap-2 rounded-2xl border border-rose-400/40 bg-rose-400/10 p-3 text-xs font-medium text-rose-200">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {notice && (
+            <div className="mb-4 flex items-start gap-2 rounded-2xl border border-lime-400/40 bg-lime-400/10 p-3 text-xs font-medium text-lime-200">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{notice}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {mode === 'register' && (
+              <>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-neutral-300">
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="e.g., Juan Dela Cruz"
+                    className="w-full rounded-2xl border border-neutral-800 bg-neutral-950 px-4 py-3 text-sm text-white placeholder-neutral-500 outline-none focus:border-amber-300"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-neutral-300">
+                    Mobile Number (optional)
+                  </label>
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="0917-123-4567"
+                    className="w-full rounded-2xl border border-neutral-800 bg-neutral-950 px-4 py-3 text-sm text-white placeholder-neutral-500 outline-none focus:border-amber-300"
+                  />
+                </div>
+              </>
+            )}
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-neutral-300">
+                Email Address *
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="resident@barangay.ph"
+                className="w-full rounded-2xl border border-neutral-800 bg-neutral-950 px-4 py-3 text-sm text-white placeholder-neutral-500 outline-none focus:border-amber-300"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-neutral-300">
+                Password *
+              </label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="At least 6 characters"
+                className="w-full rounded-2xl border border-neutral-800 bg-neutral-950 px-4 py-3 text-sm text-white placeholder-neutral-500 outline-none focus:border-amber-300"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-amber-300 py-3 text-sm font-extrabold text-neutral-950 transition hover:bg-amber-200 disabled:opacity-60 cursor-pointer"
+            >
+              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {mode === 'login' ? 'Sign In' : 'Create Resident Account'}
+            </button>
+          </form>
+        </div>
+
+        <p className="mt-5 text-center text-xs text-neutral-500">
+          New accounts start as <span className="font-semibold text-neutral-300">Resident</span>.
+          Admins are promoted via Supabase SQL.
+        </p>
+      </div>
+    </div>
+  )
+}
