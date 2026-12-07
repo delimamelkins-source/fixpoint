@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { X, Loader2, AlertCircle, Check, MapPin, Crosshair } from 'lucide-react'
+import { X, Loader2, AlertCircle, Check, MapPin, Crosshair, Camera, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
@@ -33,6 +33,9 @@ export default function ReportModal({
   const [longitude, setLongitude] = useState(null)
   const [showMapPicker, setShowMapPicker] = useState(false)
   const [locating, setLocating] = useState(false)
+  const [photoFile, setPhotoFile] = useState(null)
+  const [photoPreview, setPhotoPreview] = useState('')
+  const [existingPhotoPath, setExistingPhotoPath] = useState(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -57,6 +60,9 @@ export default function ReportModal({
       setShowMapPicker(
         reportToEdit.latitude != null && reportToEdit.longitude != null
       )
+      setPhotoFile(null)
+      setPhotoPreview('')
+      setExistingPhotoPath(reportToEdit.photo_path || null)
     } else {
       setTitle('')
       setPurokId(
@@ -76,6 +82,9 @@ export default function ReportModal({
       setLatitude(null)
       setLongitude(null)
       setShowMapPicker(false)
+      setPhotoFile(null)
+      setPhotoPreview('')
+      setExistingPhotoPath(null)
     }
   }, [isOpen, reportToEdit, puroks, categories, profile])
 
@@ -120,6 +129,20 @@ export default function ReportModal({
     setSaving(true)
     try {
       let reportId = reportToEdit?.id
+      let finalPhotoPath = existingPhotoPath
+
+      if (photoFile) {
+        const ext = (photoFile.name.split('.').pop() || 'jpg').toLowerCase()
+        const storagePath = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+        const { error: uploadErr } = await supabase.storage
+          .from('issue-photos')
+          .upload(storagePath, photoFile, {
+            cacheControl: '3600',
+            upsert: false,
+          })
+        if (uploadErr) throw uploadErr
+        finalPhotoPath = storagePath
+      }
 
       const payload = {
         title: title.trim(),
@@ -130,6 +153,7 @@ export default function ReportModal({
         severity,
         latitude,
         longitude,
+        photo_path: finalPhotoPath,
       }
 
       if (isAdmin && isEditing) {
@@ -183,6 +207,22 @@ export default function ReportModal({
     } finally {
       setSaving(false)
     }
+  }
+
+  function handlePhotoChange(e) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const allowed = ['image/jpeg', 'image/png', 'image/webp']
+    if (!allowed.includes(file.type)) {
+      toast.error('Only JPG, PNG, or WebP images are allowed.')
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Photo must be 5 MB or smaller.')
+      return
+    }
+    setPhotoFile(file)
+    setPhotoPreview(URL.createObjectURL(file))
   }
 
   function handleUseMyGps() {
@@ -351,6 +391,49 @@ export default function ReportModal({
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* Optional Private Photo Evidence Upload */}
+          <div className="rounded-2xl border border-neutral-800 bg-neutral-950 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-neutral-300">
+                <Camera className="h-3.5 w-3.5 text-amber-300" />
+                <span>Photo Evidence (optional, max 5 MB)</span>
+              </div>
+              {(photoFile || existingPhotoPath) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPhotoFile(null)
+                    setPhotoPreview('')
+                    setExistingPhotoPath(null)
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-300 hover:underline cursor-pointer"
+                >
+                  <Trash2 className="h-3 w-3" />
+                  Remove
+                </button>
+              )}
+            </div>
+
+            {photoPreview ? (
+              <img
+                src={photoPreview}
+                alt="Selected preview"
+                className="mt-2.5 h-36 w-full rounded-xl object-cover border border-neutral-800"
+              />
+            ) : existingPhotoPath ? (
+              <p className="mt-2 text-[11px] font-semibold text-lime-300">
+                Private photo attached. Choose a new file below to replace it.
+              </p>
+            ) : null}
+
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handlePhotoChange}
+              className="mt-2.5 block w-full text-xs text-neutral-400 file:mr-3 file:rounded-full file:border-0 file:bg-neutral-800 file:px-3.5 file:py-1.5 file:text-xs file:font-bold file:text-amber-300 hover:file:bg-neutral-700 cursor-pointer"
+            />
           </div>
 
           {/* Optional OpenStreetMap Pin Picker */}

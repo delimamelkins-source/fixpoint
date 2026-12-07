@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { MapPin, Calendar, Tag, Pencil, Trash2, MessageSquare, ArrowRight, Check, Loader2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { MapPin, Calendar, Tag, Pencil, Trash2, MessageSquare, ArrowRight, Check, Loader2, ExternalLink } from 'lucide-react'
+import { supabase } from '../lib/supabase'
 
 const STATUS_LABELS = {
   reported: 'Reported',
@@ -46,8 +47,30 @@ export default function ReportCard({
   onQuickStatusChange,
 }) {
   const [updatingStatus, setUpdatingStatus] = useState(false)
+  const [signedPhotoUrl, setSignedPhotoUrl] = useState('')
   const theme = getCardTheme(report)
   const nextAction = NEXT_ACTION[report.status]
+
+  // Fetch a short-lived signed URL from the private 'issue-photos' bucket
+  useEffect(() => {
+    let active = true
+    async function loadPhoto() {
+      if (!supabase || !report.photo_path) {
+        setSignedPhotoUrl('')
+        return
+      }
+      const { data, error } = await supabase.storage
+        .from('issue-photos')
+        .createSignedUrl(report.photo_path, 3600)
+      if (!error && data?.signedUrl && active) {
+        setSignedPhotoUrl(data.signedUrl)
+      }
+    }
+    loadPhoto()
+    return () => {
+      active = false
+    }
+  }, [report.photo_path])
 
   async function handleStatusChange(nextStatus) {
     if (!onQuickStatusChange || nextStatus === report.status) return
@@ -132,6 +155,28 @@ export default function ReportCard({
             </span>
           </div>
         </div>
+
+        {/* Private Signed-URL Photo Thumbnail */}
+        {signedPhotoUrl && (
+          <a
+            href={signedPhotoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group relative mt-3 block overflow-hidden rounded-2xl border border-neutral-950/15"
+            title="View full photo"
+          >
+            <img
+              src={signedPhotoUrl}
+              alt={report.title}
+              loading="lazy"
+              className="h-36 w-full object-cover transition group-hover:scale-[1.02]"
+            />
+            <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-neutral-950/80 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
+              <ExternalLink className="h-2.5 w-2.5" />
+              View Photo
+            </span>
+          </a>
+        )}
 
         {/* M:N Hazard Tags */}
         {tags.length > 0 && (
