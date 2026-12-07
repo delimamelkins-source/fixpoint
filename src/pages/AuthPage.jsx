@@ -66,8 +66,8 @@ export default function AuthPage() {
           <h1 className="text-2xl font-extrabold tracking-tight text-white">
             FixPoint · Matiao
           </h1>
-          <p className="mt-1 text-sm text-neutral-400">
-            Barangay Matiao, City of Mati, Davao Oriental
+          <p className="mt-1 max-w-xs text-sm text-neutral-400">
+            Report broken streetlights and road hazards across Barangay Matiao.
           </p>
         </div>
 
