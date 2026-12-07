@@ -85,17 +85,23 @@ export default function AuthPage() {
 
         {/* Auth Card */}
         <div className="rounded-3xl border border-neutral-800 bg-neutral-900 p-6 shadow-2xl">
-          {/* Mode Toggle Pills */}
-          <div className="mb-6 grid grid-cols-2 gap-1 rounded-full bg-neutral-950 p-1">
+          {/* Smooth Sliding Mode Toggle Pills */}
+          <div className="relative mb-6 grid grid-cols-2 rounded-full border border-neutral-800/80 bg-neutral-950 p-1">
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-amber-300 shadow-sm transition-transform duration-300 ease-out ${
+                mode === 'register' ? 'translate-x-full' : 'translate-x-0'
+              }`}
+            />
             <button
               type="button"
               onClick={() => {
                 setMode('login')
                 setError('')
               }}
-              className={`rounded-full py-2 text-sm font-bold transition cursor-pointer ${
+              className={`relative z-10 rounded-full py-2 text-sm font-bold transition-colors duration-200 cursor-pointer ${
                 mode === 'login'
-                  ? 'bg-amber-300 text-neutral-950'
+                  ? 'text-neutral-950'
                   : 'text-neutral-400 hover:text-white'
               }`}
             >
@@ -107,9 +113,9 @@ export default function AuthPage() {
                 setMode('register')
                 setError('')
               }}
-              className={`rounded-full py-2 text-sm font-bold transition cursor-pointer ${
+              className={`relative z-10 rounded-full py-2 text-sm font-bold transition-colors duration-200 cursor-pointer ${
                 mode === 'register'
-                  ? 'bg-amber-300 text-neutral-950'
+                  ? 'text-neutral-950'
                   : 'text-neutral-400 hover:text-white'
               }`}
             >
@@ -132,35 +138,46 @@ export default function AuthPage() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {mode === 'register' && (
-              <>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-neutral-300">
-                    Full Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g., Juan Dela Cruz"
-                    className="w-full rounded-2xl border border-neutral-800 bg-neutral-950 px-4 py-3 text-sm text-white placeholder-neutral-500 outline-none focus:border-amber-300"
-                  />
+            {/* Smoothly animated Register-only fields */}
+            <div
+              className={`grid transition-all duration-300 ease-out ${
+                mode === 'register'
+                  ? 'grid-rows-[1fr] opacity-100'
+                  : 'grid-rows-[0fr] opacity-0 -mb-4 pointer-events-none'
+              }`}
+            >
+              <div className="overflow-hidden">
+                <div className="space-y-4 pb-0.5">
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-neutral-300">
+                      Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      required={mode === 'register'}
+                      tabIndex={mode === 'register' ? 0 : -1}
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="e.g., Juan Dela Cruz"
+                      className="w-full rounded-2xl border border-neutral-800 bg-neutral-950 px-4 py-3 text-sm text-white placeholder-neutral-500 outline-none focus:border-amber-300"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-neutral-300">
+                      Mobile Number (optional)
+                    </label>
+                    <input
+                      type="tel"
+                      tabIndex={mode === 'register' ? 0 : -1}
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="0917-123-4567"
+                      className="w-full rounded-2xl border border-neutral-800 bg-neutral-950 px-4 py-3 text-sm text-white placeholder-neutral-500 outline-none focus:border-amber-300"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-neutral-300">
-                    Mobile Number (optional)
-                  </label>
-                  <input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="0917-123-4567"
-                    className="w-full rounded-2xl border border-neutral-800 bg-neutral-950 px-4 py-3 text-sm text-white placeholder-neutral-500 outline-none focus:border-amber-300"
-                  />
-                </div>
-              </>
-            )}
+              </div>
+            </div>
 
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-neutral-300">
