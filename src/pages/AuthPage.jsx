@@ -56,13 +56,13 @@ export default function AuthPage() {
       {/* Slanted opposing-direction FixPoint marquee background */}
       <div className="bg-marquee" aria-hidden="true">
         <div className="tilt">
-          {Array.from({ length: 14 }).map((_, rowIdx) => (
+          {Array.from({ length: 24 }).map((_, rowIdx) => (
             <div
               key={rowIdx}
               className="bg-row"
-              style={{ animationDelay: `${-((rowIdx * 11) % 70)}s` }}
+              style={{ animationDelay: `${-((rowIdx * 17) % 160)}s` }}
             >
-              {Array.from({ length: 24 }).map((__, itemIdx) => (
+              {Array.from({ length: 36 }).map((__, itemIdx) => (
                 <div key={itemIdx} className="bg-item">
                   <img
                     src="/fixpoint-logo.png"
