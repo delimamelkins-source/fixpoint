@@ -43,3 +43,65 @@
     color: #111111 !important;
   }
 }
+
+/* Slanted opposing marquee background on AuthPage */
+.bg-marquee {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+.bg-marquee .tilt {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 200vmax;
+  height: 200vmax;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+}
+.bg-row {
+  display: flex;
+  width: max-content;
+  gap: 56px;
+  opacity: 0.065;
+  animation: bg-run 70s linear infinite;
+}
+.bg-row:nth-child(even) {
+  animation-direction: reverse;
+}
+.bg-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.bg-item-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 4px;
+  object-fit: contain;
+}
+@keyframes bg-run {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-row {
+    animation: none;
+  }
+}

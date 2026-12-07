@@ -52,8 +52,32 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-neutral-950 px-4 py-10">
-      <div className="w-full max-w-md">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-neutral-950 px-4 py-10">
+      {/* Slanted opposing-direction FixPoint marquee background */}
+      <div className="bg-marquee" aria-hidden="true">
+        <div className="tilt">
+          {Array.from({ length: 14 }).map((_, rowIdx) => (
+            <div
+              key={rowIdx}
+              className="bg-row"
+              style={{ animationDelay: `${-((rowIdx * 11) % 70)}s` }}
+            >
+              {Array.from({ length: 24 }).map((__, itemIdx) => (
+                <div key={itemIdx} className="bg-item">
+                  <img
+                    src="/fixpoint-logo.png"
+                    alt=""
+                    className="bg-item-icon"
+                  />
+                  <span>FixPoint</span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative z-10 w-full max-w-md">
         {/* Brand Header */}
         <div className="mb-6 flex flex-col items-center text-center">
           <div className="mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-3xl bg-white p-2 shadow-lg shadow-amber-300/15">
