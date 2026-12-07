@@ -291,9 +291,22 @@ export default function ReportsPage({
 
       {/* Results: Map View or Cards View */}
       {loading ? (
-        <div className="flex items-center justify-center rounded-3xl border border-neutral-800 bg-neutral-900/50 py-16 text-sm text-neutral-400">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin text-amber-300" />
-          Loading reports...
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map((n) => (
+            <div
+              key={n}
+              className="h-64 animate-pulse rounded-3xl border border-neutral-800 bg-neutral-900/90 p-5"
+            >
+              <div className="flex gap-2">
+                <div className="h-5 w-20 rounded-full bg-neutral-800" />
+                <div className="h-5 w-16 rounded-full bg-neutral-800" />
+              </div>
+              <div className="mt-4 h-5 w-3/4 rounded-lg bg-neutral-800" />
+              <div className="mt-2 h-4 w-full rounded-lg bg-neutral-800/70" />
+              <div className="mt-1.5 h-4 w-2/3 rounded-lg bg-neutral-800/70" />
+              <div className="mt-8 h-9 w-full rounded-full bg-neutral-800" />
+            </div>
+          ))}
         </div>
       ) : viewMode === 'map' ? (
         <div className="space-y-3 rounded-3xl border border-neutral-800 bg-neutral-900 p-4">

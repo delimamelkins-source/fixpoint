@@ -21,3 +21,25 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #404040;
 }
+
+/* Ink-friendly clean white summary sheet when Admin clicks Print */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  header,
+  nav,
+  button,
+  select,
+  input {
+    display: none !important;
+  }
+  article {
+    break-inside: avoid;
+    border: 1px solid #d4d4d4 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+}

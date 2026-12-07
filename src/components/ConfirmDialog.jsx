@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 
 export default function ConfirmDialog({
@@ -9,10 +10,24 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
 }) {
+  useEffect(() => {
+    if (!isOpen) return
+    function onKeyDown(e) {
+      if (e.key === 'Escape' && !loading) onCancel()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isOpen, loading, onCancel])
+
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !loading) onCancel()
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+    >
       <div className="w-full max-w-sm rounded-3xl border border-neutral-800 bg-neutral-900 p-6 shadow-2xl">
         <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-400/15 text-rose-400">
           <AlertTriangle className="h-5 w-5" />

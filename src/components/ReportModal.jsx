@@ -79,6 +79,15 @@ export default function ReportModal({
     }
   }, [isOpen, reportToEdit, puroks, categories, profile])
 
+  useEffect(() => {
+    if (!isOpen) return
+    function onKeyDown(e) {
+      if (e.key === 'Escape' && !saving) onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isOpen, saving, onClose])
+
   if (!isOpen) return null
 
   function toggleTag(id) {
@@ -199,7 +208,12 @@ export default function ReportModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 sm:items-center sm:p-4 backdrop-blur-sm">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !saving) onClose()
+      }}
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 sm:items-center sm:p-4 backdrop-blur-sm"
+    >
       <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-neutral-900 border border-neutral-800 p-6 shadow-2xl">
         {/* Header */}
         <div className="mb-5 flex items-center justify-between">

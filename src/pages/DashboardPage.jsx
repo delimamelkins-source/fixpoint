@@ -394,9 +394,21 @@ export default function DashboardPage({
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center rounded-3xl border border-neutral-800 bg-neutral-900/60 py-14 text-sm text-neutral-400">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin text-amber-300" />
-            Loading recent reports...
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="h-56 animate-pulse rounded-3xl border border-neutral-800 bg-neutral-900/90 p-5"
+              >
+                <div className="flex gap-2">
+                  <div className="h-5 w-20 rounded-full bg-neutral-800" />
+                  <div className="h-5 w-16 rounded-full bg-neutral-800" />
+                </div>
+                <div className="mt-4 h-5 w-3/4 rounded-lg bg-neutral-800" />
+                <div className="mt-2 h-4 w-full rounded-lg bg-neutral-800/70" />
+                <div className="mt-8 h-9 w-full rounded-full bg-neutral-800" />
+              </div>
+            ))}
           </div>
         ) : recentReports.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-neutral-800 bg-neutral-900/40 px-6 py-14 text-center">
