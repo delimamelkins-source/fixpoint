@@ -1,6 +1,6 @@
 # Flare — Barangay Matiao Streetlight & Road Issue Reporter
 
-**Live App (Vercel):** https://fixpoint-red.vercel.app  
+**Live App (Vercel):** https://flare-matiao.vercel.app  
 **Repository (GitHub):** https://github.com/delimamelkins-source/fixpoint
 
 A full-stack civic issue reporting and tracking web application for **Barangay Matiao, City of Mati, Davao Oriental**, built with **React 19 + Vite + Tailwind CSS v4** and **Supabase (PostgreSQL, Auth, Row Level Security, Realtime, Private Storage)**.
