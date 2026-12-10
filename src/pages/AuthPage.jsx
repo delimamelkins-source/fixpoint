@@ -59,12 +59,12 @@ export default function AuthPage() {
           <div className="mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-3xl bg-white p-2 shadow-lg shadow-amber-300/15">
             <img
               src="/fixpoint-logo.png"
-              alt="FixPoint Logo"
+              alt="Flare Logo"
               className="h-full w-full object-contain"
             />
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight text-white">
-            FixPoint · Matiao
+            Flare · Matiao
           </h1>
           <p className="mt-1 max-w-xs text-sm text-neutral-400">
             Report broken streetlights and road hazards across Barangay Matiao.

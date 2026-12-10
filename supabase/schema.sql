@@ -1,5 +1,5 @@
 -- ============================================================
--- FixPoint: Barangay Matiao Streetlight & Road Issue Reporter
+-- Flare: Barangay Matiao Streetlight & Road Issue Reporter
 -- Complete Runnable Schema for Appendix A (7 Normalized 3NF Tables)
 -- Includes: PK/FK/UNIQUE/CHECK, Indexes, Triggers, View, RLS, Storage
 -- ============================================================

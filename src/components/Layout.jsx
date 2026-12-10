@@ -32,13 +32,13 @@ export default function Layout({ onOpenCreate }) {
             <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center overflow-hidden rounded-xl sm:rounded-2xl bg-white p-1 shadow-sm">
               <img
                 src="/fixpoint-logo.png"
-                alt="FixPoint Logo"
+                alt="Flare Logo"
                 className="h-full w-full object-contain"
               />
             </div>
             <div>
               <span className="block text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">
-                FixPoint
+                Flare
               </span>
               <span className="block text-[11px] font-medium text-neutral-400">
                 <span className="sm:hidden">Brgy. Matiao, Mati City</span>

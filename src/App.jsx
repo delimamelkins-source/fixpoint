@@ -100,7 +100,7 @@ function AppShell() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-neutral-950 text-neutral-300">
         <Loader2 className="mr-2 h-5 w-5 animate-spin text-amber-300" />
-        Loading FixPoint...
+        Loading Flare...
       </div>
     )
   }

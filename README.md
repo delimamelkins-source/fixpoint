@@ -1,4 +1,4 @@
-# FixPoint — Barangay Matiao Streetlight & Road Issue Reporter
+# Flare — Barangay Matiao Streetlight & Road Issue Reporter
 
 **Live App (Vercel):** https://fixpoint-red.vercel.app  
 **Repository (GitHub):** https://github.com/delimamelkins-source/fixpoint
