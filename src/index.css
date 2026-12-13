@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   body {
@@ -6,20 +7,92 @@
   }
 }
 
-/* Custom subtle scrollbars for dark mode */
+/* Light-mode adaptive palette overrides for crisp readability without duplicating every class */
+html:not(.dark) body {
+  background-color: #f5f5f4 !important;
+  color: #171717 !important;
+}
+html:not(.dark) .bg-neutral-950,
+html:not(.dark) .bg-neutral-950\/95 {
+  background-color: #f5f5f4 !important;
+  color: #171717 !important;
+}
+html:not(.dark) .bg-neutral-900,
+html:not(.dark) .bg-neutral-900\/90,
+html:not(.dark) .bg-neutral-900\/60,
+html:not(.dark) .bg-neutral-900\/50,
+html:not(.dark) .bg-neutral-900\/40 {
+  background-color: #ffffff !important;
+  color: #171717 !important;
+}
+html:not(.dark) .bg-neutral-800 {
+  background-color: #e7e5e4 !important;
+  color: #171717 !important;
+}
+html:not(.dark) .border-neutral-800,
+html:not(.dark) .border-neutral-800\/90,
+html:not(.dark) .border-neutral-800\/80,
+html:not(.dark) .border-neutral-700 {
+  border-color: #e5e5e5 !important;
+}
+html:not(.dark) .text-white {
+  color: #171717 !important;
+}
+html:not(.dark) .text-neutral-100,
+html:not(.dark) .text-neutral-200 {
+  color: #262626 !important;
+}
+html:not(.dark) .text-neutral-300 {
+  color: #404040 !important;
+}
+html:not(.dark) .text-neutral-400 {
+  color: #525252 !important;
+}
+html:not(.dark) .text-amber-300 {
+  color: #b45309 !important;
+}
+html:not(.dark) .text-lime-300 {
+  color: #4d7c0f !important;
+}
+html:not(.dark) .divide-neutral-800 > :not([hidden]) ~ :not([hidden]),
+html:not(.dark) .divide-neutral-800\/80 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e5e5e5 !important;
+}
+/* Keep dark pills/buttons inside colored ReportCards dark & crisp in light mode */
+html:not(.dark) article .bg-neutral-950,
+html:not(.dark) article .bg-neutral-950\/85,
+html:not(.dark) article .bg-neutral-950\/80,
+html:not(.dark) .keep-dark-pill {
+  background-color: #171717 !important;
+  color: #ffffff !important;
+}
+html:not(.dark) article .bg-neutral-950 .text-white,
+html:not(.dark) article .text-white,
+html:not(.dark) .keep-dark-pill .text-white {
+  color: #ffffff !important;
+}
+html:not(.dark) input,
+html:not(.dark) textarea,
+html:not(.dark) select {
+  background-color: #fafaf9 !important;
+  color: #171717 !important;
+}
+html:not(.dark) article select {
+  background-color: rgba(23, 23, 23, 0.12) !important;
+  color: #171717 !important;
+}
+
+/* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0a0a;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #262626;
+  background: #525252;
   border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #404040;
 }
 
 /* Ink-friendly clean white summary sheet when Admin clicks Print */
