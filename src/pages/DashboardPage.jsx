@@ -13,6 +13,8 @@ import {
   MapPin,
   Calendar,
   Tag,
+  Megaphone,
+  Pin,
 } from 'lucide-react'
 import {
   ResponsiveContainer,
@@ -46,6 +48,7 @@ export default function DashboardPage({
   const [kpis, setKpis] = useState(null)
   const [recentReports, setRecentReports] = useState([])
   const [publicReports, setPublicReports] = useState([])
+  const [announcements, setAnnouncements] = useState([])
   const [categoryStats, setCategoryStats] = useState([])
   const [statusStats, setStatusStats] = useState([])
   const [hoveredCategory, setHoveredCategory] = useState(null)
@@ -60,7 +63,7 @@ export default function DashboardPage({
       setLoading(true)
       setError('')
       try {
-        const [kpiRes, recentRes, chartRes, catsRes, pubRes] = await Promise.all([
+        const [kpiRes, recentRes, chartRes, catsRes, pubRes, annRes] = await Promise.all([
           supabase.from('v_dashboard_kpis').select('*').single(),
           supabase
             .from('issue_reports')
@@ -80,6 +83,12 @@ export default function DashboardPage({
             .select('status, issue_categories(name)'),
           supabase.from('issue_categories').select('name').order('name'),
           supabase.rpc('get_public_reports'),
+          supabase
+            .from('announcements')
+            .select('*')
+            .order('is_pinned', { ascending: false })
+            .order('created_at', { ascending: false })
+            .limit(3),
         ])
 
         if (kpiRes.error) throw kpiRes.error
@@ -90,6 +99,7 @@ export default function DashboardPage({
         setKpis(kpiRes.data)
         setRecentReports(recentRes.data || [])
         setPublicReports(pubRes.data || [])
+        setAnnouncements(annRes.data || [])
 
         // Pre-seed all categories with 0 so zero-count categories still appear
         const catMap = {}
@@ -383,6 +393,64 @@ export default function DashboardPage({
                 </BarChart>
               </ResponsiveContainer>
             </div>
+          </div>
+        </section>
+      )}
+
+      {/* Barangay Matiao News & Advisories Section */}
+      {!loading && announcements.length > 0 && (
+        <section className="rounded-3xl border border-neutral-800 bg-neutral-900 p-5">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Megaphone className="h-4 w-4 text-amber-300" />
+              <h2 className="text-sm font-extrabold text-white">
+                Barangay Matiao News &amp; Advisories
+              </h2>
+            </div>
+            <Link
+              to="/news"
+              className="text-xs font-bold text-amber-300 hover:underline shrink-0"
+            >
+              View all news
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            {announcements.map((a) => (
+              <Link
+                key={a.id}
+                to="/news"
+                className="block rounded-2xl border border-neutral-800 bg-neutral-950 p-4 transition hover:border-amber-300/60"
+              >
+                <div className="mb-2 flex items-center gap-1.5">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${
+                      a.category === 'emergency'
+                        ? 'bg-rose-400 text-neutral-950'
+                        : a.category === 'maintenance'
+                          ? 'bg-teal-300 text-neutral-950'
+                          : a.category === 'event'
+                            ? 'bg-lime-300 text-neutral-950'
+                            : 'bg-amber-300 text-neutral-950'
+                    }`}
+                  >
+                    {a.category}
+                  </span>
+                  {a.is_pinned && (
+                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-300">
+                      <Pin className="h-2.5 w-2.5" />
+                      Pinned
+                    </span>
+                  )}
+                </div>
+                <h3 className="text-sm font-extrabold text-white line-clamp-2">
+                  {a.title}
+                </h3>
+                <p className="mt-1 text-xs text-neutral-400 line-clamp-2">
+                  {a.content}
+                </p>
+              </Link>
+            ))}
           </div>
         </section>
       )}
