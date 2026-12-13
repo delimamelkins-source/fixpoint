@@ -5,19 +5,26 @@ import {
   Settings,
   LogOut,
   Plus,
-  Lamp,
   ShieldCheck,
   User,
+  Globe,
+  Megaphone,
+  Sun,
+  Moon,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { useTheme } from '../context/ThemeContext'
 import NotificationBell from './NotificationBell'
 
 export default function Layout({ onOpenCreate }) {
   const { profile, isAdmin, signOut } = useAuth()
+  const { isDark, toggleTheme } = useTheme()
 
   const navItems = [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: '/reports', label: 'Reports', icon: ClipboardList },
+    { to: '/community', label: 'Public', icon: Globe },
+    { to: '/news', label: 'News', icon: Megaphone },
     { to: '/profile', label: 'Profile', icon: User },
     ...(isAdmin ? [{ to: '/admin', label: 'Manage', icon: Settings }] : []),
   ]
@@ -86,6 +93,15 @@ export default function Layout({ onOpenCreate }) {
               </div>
             </div>
 
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-300 transition hover:bg-neutral-900 hover:text-amber-300 md:border md:border-neutral-800 md:bg-neutral-900 cursor-pointer"
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
             <NotificationBell />
 
             <button
@@ -117,23 +133,19 @@ export default function Layout({ onOpenCreate }) {
 
       {/* Mobile Full-Width Docked Bottom Tab Bar */}
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-800/90 bg-neutral-950/95 backdrop-blur-md md:hidden">
-        <div
-          className={`mx-auto grid max-w-md ${
-            navItems.length === 4 ? 'grid-cols-4' : 'grid-cols-3'
-          }`}
-        >
+        <div className="mx-auto flex max-w-md items-center justify-around px-1">
           {navItems.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-semibold transition ${
+                `flex flex-col items-center justify-center gap-0.5 py-2.5 px-1.5 text-[10px] font-semibold transition ${
                   isActive ? 'text-amber-300' : 'text-neutral-400 hover:text-neutral-200'
                 }`
               }
             >
-              <Icon className="h-5 w-5" />
+              <Icon className="h-4 w-4" />
               <span>{label}</span>
             </NavLink>
           ))}

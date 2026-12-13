@@ -1,10 +1,13 @@
 import { useState } from 'react'
-import { Lamp, AlertCircle, Loader2, CheckCircle2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { AlertCircle, Loader2, CheckCircle2, Globe, Sun, Moon } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { useTheme } from '../context/ThemeContext'
 import { isSupabaseConfigured } from '../lib/supabase'
 
 export default function AuthPage() {
   const { signIn, signUp } = useAuth()
+  const { isDark, toggleTheme } = useTheme()
   const [mode, setMode] = useState('login') // 'login' | 'register'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -52,7 +55,17 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-neutral-950 px-4 py-10">
+    <div className="relative flex min-h-screen items-center justify-center bg-neutral-950 px-4 py-10">
+      {/* Theme Toggle */}
+      <button
+        type="button"
+        onClick={toggleTheme}
+        title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+        className="fixed right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-neutral-800 bg-neutral-900 text-neutral-300 hover:text-amber-300 cursor-pointer"
+      >
+        {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      </button>
+
       <div className="w-full max-w-md">
         {/* Brand Header */}
         <div className="mb-6 flex flex-col items-center text-center">
@@ -219,7 +232,17 @@ export default function AuthPage() {
           </form>
         </div>
 
-        <p className="mt-5 text-center text-xs text-neutral-500">
+        <div className="mt-4 text-center">
+          <Link
+            to="/community"
+            className="inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900 px-5 py-2.5 text-xs font-bold text-neutral-200 transition hover:border-amber-300 hover:text-amber-300"
+          >
+            <Globe className="h-3.5 w-3.5 text-amber-300" />
+            View Public Barangay Matiao Reports &amp; News
+          </Link>
+        </div>
+
+        <p className="mt-4 text-center text-xs text-neutral-500">
           New accounts start as <span className="font-semibold text-neutral-300">Resident</span>.
           Admins are promoted via Supabase SQL.
         </p>

@@ -3,18 +3,24 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import { Toaster, toast } from 'sonner'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import { ThemeProvider, useTheme } from './context/ThemeContext'
 import { supabase } from './lib/supabase'
 import Layout from './components/Layout'
 import ReportModal from './components/ReportModal'
+import ResolveReportModal from './components/ResolveReportModal'
 import ConfirmDialog from './components/ConfirmDialog'
+import BarangayChatbot from './components/BarangayChatbot'
 import AuthPage from './pages/AuthPage'
 import DashboardPage from './pages/DashboardPage'
 import ReportsPage from './pages/ReportsPage'
+import CommunityPage from './pages/CommunityPage'
+import AnnouncementsPage from './pages/AnnouncementsPage'
 import ProfilePage from './pages/ProfilePage'
 import AdminPage from './pages/AdminPage'
 
 function AppShell() {
   const { user, isAdmin, loading } = useAuth()
+  const { theme } = useTheme()
 
   const [puroks, setPuroks] = useState([])
   const [categories, setCategories] = useState([])
@@ -23,6 +29,7 @@ function AppShell() {
 
   const [modalOpen, setModalOpen] = useState(false)
   const [reportToEdit, setReportToEdit] = useState(null)
+  const [reportToResolve, setReportToResolve] = useState(null)
   const [reportToDelete, setReportToDelete] = useState(null)
   const [deleting, setDeleting] = useState(false)
 
@@ -59,6 +66,12 @@ function AppShell() {
   }
 
   async function handleQuickStatusChange(report, nextStatus) {
+    // Require Proof-of-Fix photo before marking a report as resolved
+    if (nextStatus === 'resolved') {
+      setReportToResolve(report)
+      return
+    }
+
     try {
       const { error } = await supabase
         .from('issue_reports')
@@ -66,10 +79,9 @@ function AppShell() {
         .eq('id', report.id)
       if (error) throw error
       setRefreshKey((k) => k + 1)
-      const label = nextStatus === 'in_progress'
-        ? 'Fixing'
-        : nextStatus === 'resolved'
-          ? 'Fixed'
+      const label =
+        nextStatus === 'in_progress'
+          ? 'Fixing'
           : nextStatus.charAt(0).toUpperCase() + nextStatus.slice(1)
       toast.success(`Report #${report.id} marked as ${label} — resident notified!`)
     } catch (err) {
@@ -105,81 +117,96 @@ function AppShell() {
     )
   }
 
-  if (!user) {
-    return <AuthPage />
-  }
-
   return (
     <>
-      <Routes>
-        <Route element={<Layout onOpenCreate={handleOpenCreate} />}>
-          <Route
-            path="/"
-            element={
-              <DashboardPage
-                refreshKey={refreshKey}
-                onOpenCreate={handleOpenCreate}
-                onEditReport={handleEditReport}
-                onDeleteReport={setReportToDelete}
-                onQuickStatusChange={handleQuickStatusChange}
-              />
-            }
-          />
-          <Route
-            path="/reports"
-            element={
-              <ReportsPage
-                refreshKey={refreshKey}
-                puroks={puroks}
-                categories={categories}
-                onOpenCreate={handleOpenCreate}
-                onEditReport={handleEditReport}
-                onDeleteReport={setReportToDelete}
-                onQuickStatusChange={handleQuickStatusChange}
-              />
-            }
-          />
-          <Route
-            path="/profile"
-            element={<ProfilePage puroks={puroks} />}
-          />
-          <Route
-            path="/admin"
-            element={
-              isAdmin ? (
-                <AdminPage
-                  puroks={puroks}
-                  categories={categories}
-                  tags={tags}
-                  onLookupsChanged={loadLookups}
-                />
-              ) : (
-                <Navigate to="/" replace />
-              )
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
+      <Toaster theme={theme} position="top-right" richColors />
 
-      <ReportModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onSaved={handleSaved}
-        reportToEdit={reportToEdit}
-        puroks={puroks}
-        categories={categories}
-        tags={tags}
-      />
+      {!user ? (
+        <Routes>
+          <Route path="/community" element={<CommunityPage standalone />} />
+          <Route path="*" element={<AuthPage />} />
+        </Routes>
+      ) : (
+        <>
+          <Routes>
+            <Route element={<Layout onOpenCreate={handleOpenCreate} />}>
+              <Route
+                path="/"
+                element={
+                  <DashboardPage
+                    refreshKey={refreshKey}
+                    onOpenCreate={handleOpenCreate}
+                    onEditReport={handleEditReport}
+                    onDeleteReport={setReportToDelete}
+                    onQuickStatusChange={handleQuickStatusChange}
+                  />
+                }
+              />
+              <Route
+                path="/reports"
+                element={
+                  <ReportsPage
+                    refreshKey={refreshKey}
+                    puroks={puroks}
+                    categories={categories}
+                    onOpenCreate={handleOpenCreate}
+                    onEditReport={handleEditReport}
+                    onDeleteReport={setReportToDelete}
+                    onQuickStatusChange={handleQuickStatusChange}
+                  />
+                }
+              />
+              <Route path="/community" element={<CommunityPage />} />
+              <Route path="/news" element={<AnnouncementsPage />} />
+              <Route path="/profile" element={<ProfilePage puroks={puroks} />} />
+              <Route
+                path="/admin"
+                element={
+                  isAdmin ? (
+                    <AdminPage
+                      puroks={puroks}
+                      categories={categories}
+                      tags={tags}
+                      onLookupsChanged={loadLookups}
+                    />
+                  ) : (
+                    <Navigate to="/" replace />
+                  )
+                }
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
 
-      <ConfirmDialog
-        isOpen={Boolean(reportToDelete)}
-        title="Delete Issue Report?"
-        message={`Are you sure you want to permanently delete "${reportToDelete?.title}"? This action cannot be undone.`}
-        loading={deleting}
-        onConfirm={handleConfirmDeleteReport}
-        onCancel={() => setReportToDelete(null)}
-      />
+          <ReportModal
+            isOpen={modalOpen}
+            onClose={() => setModalOpen(false)}
+            onSaved={handleSaved}
+            reportToEdit={reportToEdit}
+            puroks={puroks}
+            categories={categories}
+            tags={tags}
+          />
+
+          <ResolveReportModal
+            report={reportToResolve}
+            onClose={() => setReportToResolve(null)}
+            onResolved={handleSaved}
+          />
+
+          <ConfirmDialog
+            isOpen={Boolean(reportToDelete)}
+            title="Delete Issue Report?"
+            message={`Are you sure you want to permanently delete "${reportToDelete?.title}"? This action cannot be undone.`}
+            loading={deleting}
+            onConfirm={handleConfirmDeleteReport}
+            onCancel={() => setReportToDelete(null)}
+          />
+        </>
+      )}
+
+      {/* Always-available Barangay Matiao Info Chatbot */}
+      <BarangayChatbot />
     </>
   )
 }
@@ -187,10 +214,11 @@ function AppShell() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <Toaster theme="dark" position="top-right" richColors />
-        <AppShell />
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <AppShell />
+        </AuthProvider>
+      </ThemeProvider>
     </BrowserRouter>
   )
 }
