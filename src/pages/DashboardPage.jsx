@@ -21,7 +21,7 @@ import {
   BarChart,
   Bar,
   XAxis,
-  YAxis,
+  CartesianGrid,
   Cell,
   LabelList,
 } from 'recharts'
@@ -203,8 +203,8 @@ export default function DashboardPage({
           </h1>
           <p className="mt-1 text-sm text-neutral-400">
             {isAdmin
-              ? 'Live barangay-wide metrics powered by PostgreSQL View v_dashboard_kpis.'
-              : 'Track your submitted street, lighting, and drainage reports in real time.'}
+              ? 'Here is what is happening across your barangay.'
+              : 'Track street hazards, advisories, and repairs across Barangay Matiao.'}
           </p>
         </div>
 
@@ -234,24 +234,28 @@ export default function DashboardPage({
         </div>
       )}
 
-      {/* 4 Color-Coded Clickable KPI Cards */}
+      {/* 4 Color-Coded Clickable KPI Cards (Compact Horizontal Icon + Stat Layout) */}
       <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {kpiCards.map(({ label, value, sub, icon: Icon, bg, to }) => (
           <Link
             key={label}
             to={to}
-            className={`block rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-lg transition hover:-translate-y-1 hover:shadow-xl active:scale-[0.98] ${bg}`}
+            className={`flex items-center gap-3.5 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-lg transition hover:-translate-y-1 hover:shadow-xl active:scale-[0.98] ${bg}`}
           >
-            <div className="keep-dark-pill mb-4 hidden sm:flex h-10 w-10 items-center justify-center rounded-full bg-neutral-950 text-white">
+            <div className="keep-dark-pill hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-neutral-950 text-white">
               <Icon className="h-5 w-5" />
             </div>
-            <p className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-              {loading ? '—' : value}
-            </p>
-            <p className="mt-1.5 text-xs font-extrabold uppercase tracking-wide">
-              {label}
-            </p>
-            <p className="mt-0.5 text-[11px] font-semibold opacity-75">{sub}</p>
+            <div className="min-w-0">
+              <p className="text-3xl font-extrabold leading-none tracking-tight sm:text-4xl">
+                {loading ? '—' : value}
+              </p>
+              <p className="mt-1.5 text-[11px] font-extrabold uppercase tracking-wide">
+                {label}
+              </p>
+              <p className="mt-0.5 truncate text-[11px] font-semibold opacity-75">
+                {sub}
+              </p>
+            </div>
           </Link>
         ))}
       </section>
@@ -260,24 +264,21 @@ export default function DashboardPage({
       {!loading && (kpis?.total_reports ?? 0) > 0 && (
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="rounded-3xl border border-neutral-800 bg-neutral-900 p-5">
-            <div className="mb-4 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <BarChart3 className="h-4 w-4 text-amber-300" />
-                <h2 className="text-sm font-extrabold text-white">
-                  Reports by Category
-                </h2>
-              </div>
-              <span className="rounded-full border border-neutral-800 bg-neutral-950 px-3 py-1 text-xs font-bold text-amber-300">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="text-sm font-extrabold text-white">
+                Reports by Category
+              </h2>
+              <span className="text-xs font-extrabold text-amber-300">
                 {hoveredCategory
                   ? `${hoveredCategory.name}: ${hoveredCategory.count}`
                   : `Total: ${kpis?.total_reports ?? 0}`}
               </span>
             </div>
-            <div className="h-52 w-full">
+            <div className="h-44 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={categoryStats}
-                  margin={{ top: 22, right: 8, left: -24, bottom: 0 }}
+                  margin={{ top: 22, right: 8, left: 8, bottom: 0 }}
                   onMouseMove={(state) => {
                     const label = state?.activeLabel
                     if (label) {
@@ -287,6 +288,11 @@ export default function DashboardPage({
                   }}
                   onMouseLeave={() => setHoveredCategory(null)}
                 >
+                  <CartesianGrid
+                    vertical={false}
+                    stroke={isDark ? '#262626' : '#e5e5e5'}
+                    strokeDasharray="3 3"
+                  />
                   <XAxis
                     dataKey="name"
                     interval={0}
@@ -301,16 +307,11 @@ export default function DashboardPage({
                     axisLine={false}
                     tickLine={false}
                   />
-                  <YAxis
-                    allowDecimals={false}
-                    tick={{ fill: chartTickColor, fontSize: 11 }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
                   <Bar
                     dataKey="count"
                     fill={chartAmberColor}
-                    radius={[10, 10, 0, 0]}
+                    radius={[8, 8, 0, 0]}
+                    maxBarSize={48}
                     minPointSize={3}
                     isAnimationActive={false}
                   >
@@ -328,24 +329,21 @@ export default function DashboardPage({
           </div>
 
           <div className="rounded-3xl border border-neutral-800 bg-neutral-900 p-5">
-            <div className="mb-4 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <BarChart3 className="h-4 w-4 text-lime-300" />
-                <h2 className="text-sm font-extrabold text-white">
-                  Reports by Status
-                </h2>
-              </div>
-              <span className="rounded-full border border-neutral-800 bg-neutral-950 px-3 py-1 text-xs font-bold capitalize text-lime-300">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="text-sm font-extrabold text-white">
+                Reports by Status
+              </h2>
+              <span className="text-xs font-extrabold capitalize text-lime-300">
                 {hoveredStatus
                   ? `${hoveredStatus.name}: ${hoveredStatus.count}`
                   : `Total: ${kpis?.total_reports ?? 0}`}
               </span>
             </div>
-            <div className="h-52 w-full">
+            <div className="h-44 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={statusStats}
-                  margin={{ top: 22, right: 8, left: -24, bottom: 0 }}
+                  margin={{ top: 22, right: 8, left: 8, bottom: 0 }}
                   onMouseMove={(state) => {
                     const label = state?.activeLabel
                     if (label) {
@@ -355,29 +353,22 @@ export default function DashboardPage({
                   }}
                   onMouseLeave={() => setHoveredStatus(null)}
                 >
+                  <CartesianGrid
+                    vertical={false}
+                    stroke={isDark ? '#262626' : '#e5e5e5'}
+                    strokeDasharray="3 3"
+                  />
                   <XAxis
                     dataKey="name"
                     interval={0}
-                    tickFormatter={(val) =>
-                      val
-                        .replace('Drainage/Canal', 'Drainage')
-                        .replace('Road/Pothole', 'Pothole')
-                        .replace('Road Obstruction', 'Obstruction')
-                        .replace('Signage/Guardrail', 'Signage')
-                    }
                     tick={{ fill: chartTickColor, fontSize: 10 }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    allowDecimals={false}
-                    tick={{ fill: chartTickColor, fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <Bar
                     dataKey="count"
-                    radius={[10, 10, 0, 0]}
+                    radius={[8, 8, 0, 0]}
+                    maxBarSize={48}
                     minPointSize={3}
                     isAnimationActive={false}
                   >

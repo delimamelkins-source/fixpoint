@@ -282,58 +282,63 @@ export default function ReportCard({
         </div>
       )}
 
-      {/* Admin 1-Click Quick Status Controls */}
-      {isAdmin && onQuickStatusChange && (
-        <div className="mt-3 flex items-center gap-2">
-          {nextAction && (
-            <button
-              type="button"
-              disabled={updatingStatus}
-              onClick={() => handleStatusChange(nextAction.next)}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-neutral-950 px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-neutral-800 disabled:opacity-60 cursor-pointer"
-            >
-              {updatingStatus ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : nextAction.next === 'resolved' ? (
-                <Check className="h-3.5 w-3.5 text-lime-300" strokeWidth={3} />
-              ) : (
-                <ArrowRight className="h-3.5 w-3.5 text-amber-300" />
-              )}
-              {nextAction.label}
-            </button>
-          )}
+      {/* Admin 1-Click Next-Step Button (when not yet resolved) */}
+      {isAdmin && onQuickStatusChange && nextAction && (
+        <div className="mt-3">
+          <button
+            type="button"
+            disabled={updatingStatus}
+            onClick={() => handleStatusChange(nextAction.next)}
+            className="keep-dark-pill inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-neutral-950 px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-neutral-800 disabled:opacity-60 cursor-pointer"
+          >
+            {updatingStatus ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : nextAction.next === 'resolved' ? (
+              <Check className="h-3.5 w-3.5 text-lime-300" strokeWidth={3} />
+            ) : (
+              <ArrowRight className="h-3.5 w-3.5 text-amber-300" />
+            )}
+            {nextAction.label}
+          </button>
+        </div>
+      )}
+
+      {/* Bottom White Pill Bar (ID + Severity on left; dark Status dropdown on right for Admins) */}
+      <div className="mt-3 flex items-center justify-between gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-neutral-900">
+        <div className="flex items-center gap-2">
+          <span>#{report.id}</span>
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${
+              report.severity === 'high'
+                ? 'bg-rose-500 text-white'
+                : report.severity === 'medium'
+                  ? 'bg-amber-400 text-neutral-950'
+                  : 'bg-lime-400 text-neutral-950'
+            }`}
+          >
+            {report.severity}
+          </span>
+        </div>
+
+        {isAdmin && onQuickStatusChange ? (
           <select
             aria-label="Change report status"
             disabled={updatingStatus}
             value={report.status}
             onChange={(e) => handleStatusChange(e.target.value)}
-            className={`${
-              nextAction ? 'w-28' : 'w-full'
-            } rounded-full bg-neutral-950/15 px-3 py-2 text-[11px] font-extrabold text-neutral-950 outline-none focus:bg-neutral-950/25 cursor-pointer`}
+            className="keep-dark-pill rounded-full bg-neutral-950 px-3 py-1 text-[11px] font-extrabold text-white outline-none cursor-pointer"
           >
             <option value="reported">Reported</option>
             <option value="verified">Verified</option>
-            <option value="in_progress">Fixing</option>
-            <option value="resolved">Fixed</option>
+            <option value="in_progress">In Progress</option>
+            <option value="resolved">Resolved</option>
             <option value="rejected">Rejected</option>
           </select>
-        </div>
-      )}
-
-      {/* Bottom White Pill Bar (Image 3 signature detail) */}
-      <div className="mt-4 flex items-center justify-between rounded-full bg-white/90 px-3.5 py-2 text-xs font-bold text-neutral-900">
-        <span>#{report.id}</span>
-        <span
-          className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase ${
-            report.severity === 'high'
-              ? 'bg-rose-500 text-white'
-              : report.severity === 'medium'
-                ? 'bg-amber-400 text-neutral-950'
-                : 'bg-lime-400 text-neutral-950'
-          }`}
-        >
-          {report.severity}
-        </span>
+        ) : (
+          <span className="text-[11px] font-extrabold uppercase text-neutral-700">
+            {STATUS_LABELS[report.status] || report.status}
+          </span>
+        )}
       </div>
     </article>
   )

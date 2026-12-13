@@ -157,20 +157,18 @@ export default function Layout({ onOpenCreate }) {
 
           {/* Right Utility Controls */}
           <div className="flex items-center gap-2 sm:gap-2.5">
-            <div className="hidden items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900 px-3 py-1.5 sm:flex">
+            <div className="hidden items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900 px-3.5 py-1.5 sm:flex">
               {isAdmin ? (
-                <ShieldCheck className="h-4 w-4 text-lime-300" />
+                <ShieldCheck className="h-3.5 w-3.5 text-lime-300 shrink-0" />
               ) : (
-                <User className="h-4 w-4 text-neutral-400" />
+                <User className="h-3.5 w-3.5 text-neutral-400 shrink-0" />
               )}
-              <div className="text-left leading-tight">
-                <p className="max-w-[130px] truncate text-xs font-semibold text-white">
-                  {profile?.full_name || 'Resident'}
-                </p>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-                  {profile?.role || 'resident'}
-                </p>
-              </div>
+              <span className="max-w-[180px] truncate text-xs font-bold text-white">
+                {profile?.full_name || 'Resident'}
+              </span>
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">
+                · {profile?.role || 'resident'}
+              </span>
             </div>
 
             <button

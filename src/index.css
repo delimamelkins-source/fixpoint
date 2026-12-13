@@ -94,6 +94,10 @@ html:not(.dark) article select {
   background-color: rgba(23, 23, 23, 0.12) !important;
   color: #171717 !important;
 }
+html:not(.dark) article select.keep-dark-pill {
+  background-color: #171717 !important;
+  color: #ffffff !important;
+}
 
 /* Custom subtle scrollbars */
 ::-webkit-scrollbar {
