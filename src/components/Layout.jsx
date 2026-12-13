@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard,
   ClipboardList,
@@ -13,7 +13,6 @@ import {
   Sun,
   Moon,
   Menu,
-  X,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
@@ -22,7 +21,11 @@ import NotificationBell from './NotificationBell'
 export default function Layout({ onOpenCreate }) {
   const { profile, isAdmin, signOut } = useAuth()
   const { isDark, toggleTheme } = useTheme()
-  const [menuOpen, setMenuOpen] = useState(false)
+  const location = useLocation()
+
+  // Desktop starts expanded; mobile starts collapsed and slides out when toggled
+  const [desktopOpen, setDesktopOpen] = useState(true)
+  const [mobileOpen, setMobileOpen] = useState(false)
 
   const navItems = [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -33,71 +36,128 @@ export default function Layout({ onOpenCreate }) {
     ...(isAdmin ? [{ to: '/admin', label: 'Manage', icon: Settings }] : []),
   ]
 
+  const currentNav =
+    navItems.find((item) =>
+      item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
+    ) || navItems[0]
+
+  const sidebarContent = (isMobile = false) => (
+    <div className="flex h-full w-24 flex-col justify-between border-r border-neutral-800 bg-neutral-900 select-none">
+      <div>
+        {/* Top Logo Tile */}
+        <div className="flex h-16 items-center justify-center border-b border-neutral-800">
+          <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-sm">
+            <img
+              src="/fixpoint-logo.png"
+              alt="Flare Logo"
+              className="h-full w-full object-contain"
+            />
+          </div>
+        </div>
+
+        {/* Stacked Icon-over-Label Nav Rail */}
+        <nav className="py-2">
+          {navItems.map(({ to, label, icon: Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              onClick={() => {
+                if (isMobile) setMobileOpen(false)
+              }}
+              className={({ isActive }) =>
+                `flex flex-col items-center justify-center gap-1.5 px-2 py-3.5 text-center text-[11px] font-bold transition ${
+                  isActive
+                    ? 'bg-amber-300 text-neutral-950'
+                    : 'text-neutral-400 hover:bg-neutral-800/70 hover:text-white'
+                }`
+              }
+            >
+              <Icon className="h-5 w-5" />
+              <span className="leading-tight">{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+      </div>
+
+      {/* Bottom Sign Out inside rail */}
+      <div className="border-t border-neutral-800 p-2">
+        <button
+          type="button"
+          onClick={() => signOut()}
+          className="flex w-full flex-col items-center justify-center gap-1 rounded-xl py-2.5 text-[10px] font-bold text-neutral-400 transition hover:bg-neutral-800 hover:text-rose-400 cursor-pointer"
+        >
+          <LogOut className="h-4 w-4" />
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  )
+
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100 pb-24 md:pb-12">
-      {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-neutral-800/80 bg-neutral-950/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          {/* Left: Mobile Hamburger + Brand */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+    <div className="flex min-h-screen bg-neutral-950 text-neutral-100">
+      {/* Desktop Collapsible Left Icon-Rail Sidebar */}
+      <aside
+        className={`hidden md:block shrink-0 transition-all duration-200 ${
+          desktopOpen ? 'w-24' : 'w-0 overflow-hidden'
+        }`}
+      >
+        <div className="sticky top-0 h-screen">{sidebarContent(false)}</div>
+      </aside>
+
+      {/* Mobile Slide-Out Left Icon-Rail Sidebar */}
+      {mobileOpen && (
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMobileOpen(false)
+          }}
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs md:hidden"
+        >
+          <aside className="h-full w-24 shadow-2xl">{sidebarContent(true)}</aside>
+        </div>
+      )}
+
+      {/* Right Main Column (Top Bar + Page Content) */}
+      <div className="flex min-w-0 flex-1 flex-col pb-24 md:pb-12">
+        {/* Top Header */}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-neutral-800/80 bg-neutral-950/95 px-4 backdrop-blur-md sm:px-6">
+          <div className="flex items-center gap-3">
+            {/* Hamburger toggles sidebar on Desktop AND Mobile */}
             <button
               type="button"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Open navigation menu"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-800 bg-neutral-900 text-neutral-200 transition hover:border-amber-300 hover:text-amber-300 md:hidden cursor-pointer"
+              onClick={() => {
+                if (window.innerWidth >= 768) {
+                  setDesktopOpen((v) => !v)
+                } else {
+                  setMobileOpen((v) => !v)
+                }
+              }}
+              aria-label="Toggle sidebar"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-800 bg-neutral-900 text-neutral-200 transition hover:border-amber-300 hover:text-amber-300 cursor-pointer"
             >
               <Menu className="h-5 w-5" />
             </button>
 
-            <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center overflow-hidden rounded-xl sm:rounded-2xl bg-white p-1 shadow-sm">
-              <img
-                src="/fixpoint-logo.png"
-                alt="Flare Logo"
-                className="h-full w-full object-contain"
-              />
-            </div>
             <div>
-              <span className="block text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">
-                Flare
+              <span className="block text-base font-extrabold tracking-tight text-white leading-tight">
+                {currentNav.label}
               </span>
               <span className="block text-[11px] font-medium text-neutral-400">
-                <span className="sm:hidden">Brgy. Matiao, Mati City</span>
-                <span className="hidden sm:inline">Brgy. Matiao, Mati City · (087) 388-4767</span>
+                Flare · Brgy. Matiao, Mati City
               </span>
             </div>
           </div>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-1 rounded-full border border-neutral-800 bg-neutral-900/90 p-1 md:flex">
-            {navItems.map(({ to, label, icon: Icon, end }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={end}
-                className={({ isActive }) =>
-                  `flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs lg:text-sm font-semibold transition ${
-                    isActive
-                      ? 'bg-amber-300 text-neutral-950'
-                      : 'text-neutral-300 hover:bg-neutral-800 hover:text-white'
-                  }`
-                }
-              >
-                <Icon className="h-4 w-4" />
-                {label}
-              </NavLink>
-            ))}
-          </nav>
-
-          {/* Right Actions (Theme Toggle, Bell, User Badge, Sign Out) */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
-            <div className="hidden items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900 px-3 py-1.5 lg:flex">
+          {/* Right Utility Controls */}
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="hidden items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900 px-3 py-1.5 sm:flex">
               {isAdmin ? (
                 <ShieldCheck className="h-4 w-4 text-lime-300" />
               ) : (
                 <User className="h-4 w-4 text-neutral-400" />
               )}
               <div className="text-left leading-tight">
-                <p className="max-w-[120px] truncate text-xs font-semibold text-white">
+                <p className="max-w-[130px] truncate text-xs font-semibold text-white">
                   {profile?.full_name || 'Resident'}
                 </p>
                 <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
@@ -110,132 +170,20 @@ export default function Layout({ onOpenCreate }) {
               type="button"
               onClick={toggleTheme}
               title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-300 transition hover:bg-neutral-900 hover:text-amber-300 md:border md:border-neutral-800 md:bg-neutral-900 cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-800 bg-neutral-900 text-neutral-300 transition hover:border-amber-300 hover:text-amber-300 cursor-pointer"
             >
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
             <NotificationBell />
-
-            <button
-              type="button"
-              onClick={() => signOut()}
-              title="Sign out"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-300 transition hover:bg-neutral-900 hover:text-rose-300 md:border md:border-neutral-800 md:bg-neutral-900 cursor-pointer"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Mobile Slide-Out Left Navigation Drawer */}
-      {menuOpen && (
-        <div
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setMenuOpen(false)
-          }}
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs md:hidden"
-        >
-          <aside className="flex h-full w-72 max-w-[82vw] flex-col justify-between border-r border-neutral-800 bg-neutral-950 p-5 shadow-2xl">
-            <div>
-              {/* Drawer Header */}
-              <div className="mb-6 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-white p-1">
-                    <img
-                      src="/fixpoint-logo.png"
-                      alt="Flare Logo"
-                      className="h-full w-full object-contain"
-                    />
-                  </div>
-                  <div>
-                    <p className="text-sm font-extrabold text-white leading-tight">Flare</p>
-                    <p className="text-[11px] text-neutral-400">Brgy. Matiao, Mati City</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-900 text-neutral-300 hover:text-white cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              {/* User Role Pill */}
-              <div className="mb-5 flex items-center gap-2.5 rounded-2xl border border-neutral-800 bg-neutral-900 px-3.5 py-2.5">
-                {isAdmin ? (
-                  <ShieldCheck className="h-4 w-4 text-lime-300 shrink-0" />
-                ) : (
-                  <User className="h-4 w-4 text-neutral-400 shrink-0" />
-                )}
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-bold text-white">
-                    {profile?.full_name || 'Resident'}
-                  </p>
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">
-                    {profile?.role || 'resident'}
-                  </p>
-                </div>
-              </div>
-
-              {/* Drawer Nav Links */}
-              <nav className="space-y-1">
-                {navItems.map(({ to, label, icon: Icon, end }) => (
-                  <NavLink
-                    key={to}
-                    to={to}
-                    end={end}
-                    onClick={() => setMenuOpen(false)}
-                    className={({ isActive }) =>
-                      `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition ${
-                        isActive
-                          ? 'bg-amber-300 text-neutral-950'
-                          : 'text-neutral-300 hover:bg-neutral-900 hover:text-white'
-                      }`
-                    }
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span>{label}</span>
-                  </NavLink>
-                ))}
-              </nav>
-            </div>
-
-            {/* Drawer Footer Actions */}
-            <div className="space-y-2 border-t border-neutral-800 pt-4">
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false)
-                  onOpenCreate()
-                }}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-amber-300 py-2.5 text-xs font-extrabold text-neutral-950 hover:bg-amber-200 cursor-pointer"
-              >
-                <Plus className="h-4 w-4" strokeWidth={2.75} />
-                Report Street Issue
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false)
-                  signOut()
-                }}
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-neutral-800 py-2.5 text-xs font-bold text-rose-300 hover:bg-neutral-900 cursor-pointer"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                Sign Out
-              </button>
-            </div>
-          </aside>
-        </div>
-      )}
-
-      {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 sm:pt-6">
-        <Outlet />
-      </main>
+        {/* Page Body */}
+        <main className="mx-auto w-full max-w-6xl px-4 pt-5 sm:px-6 sm:pt-6">
+          <Outlet />
+        </main>
+      </div>
 
       {/* Mobile Floating "+ Report" Pill FAB */}
       <button
