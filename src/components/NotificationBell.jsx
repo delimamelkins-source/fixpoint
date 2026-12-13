@@ -110,7 +110,7 @@ export default function NotificationBell() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         title="Notifications"
-        className="relative flex h-9 w-9 items-center justify-center rounded-full text-neutral-300 transition hover:bg-neutral-900 hover:text-amber-300 md:border md:border-neutral-800 md:bg-neutral-900 cursor-pointer"
+        className="relative flex h-9 w-9 items-center justify-center rounded-full border border-neutral-800 bg-neutral-900 text-neutral-300 transition hover:border-amber-300 hover:text-amber-300 cursor-pointer"
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (

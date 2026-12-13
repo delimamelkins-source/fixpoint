@@ -21,7 +21,9 @@ html:not(.dark) .bg-neutral-900,
 html:not(.dark) .bg-neutral-900\/90,
 html:not(.dark) .bg-neutral-900\/60,
 html:not(.dark) .bg-neutral-900\/50,
-html:not(.dark) .bg-neutral-900\/40 {
+html:not(.dark) .bg-neutral-900\/40,
+html:not(.dark) .sm\:bg-neutral-900,
+html:not(.dark) .md\:bg-neutral-900 {
   background-color: #ffffff !important;
   color: #171717 !important;
 }
@@ -32,7 +34,9 @@ html:not(.dark) .bg-neutral-800 {
 html:not(.dark) .border-neutral-800,
 html:not(.dark) .border-neutral-800\/90,
 html:not(.dark) .border-neutral-800\/80,
-html:not(.dark) .border-neutral-700 {
+html:not(.dark) .border-neutral-700,
+html:not(.dark) .sm\:border-neutral-800,
+html:not(.dark) .md\:border-neutral-800 {
   border-color: #e5e5e5 !important;
 }
 html:not(.dark) .text-white {
@@ -70,7 +74,8 @@ html:not(.dark) article .bg-neutral-950 .text-white,
 html:not(.dark) article .text-white,
 html:not(.dark) .keep-dark-pill,
 html:not(.dark) .keep-dark-pill .text-white,
-html:not(.dark) .bg-rose-500 {
+html:not(.dark) .bg-rose-500,
+html:not(.dark) .bg-rose-500.text-white {
   color: #ffffff !important;
 }
 html:not(.dark) .keep-dark-pill .text-lime-300 {
