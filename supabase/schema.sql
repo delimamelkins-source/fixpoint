@@ -1,7 +1,7 @@
 -- ============================================================
 -- Flare: Barangay Matiao Streetlight & Road Issue Reporter
--- Complete Runnable Schema for Appendix A (7 Normalized 3NF Tables)
--- Includes: PK/FK/UNIQUE/CHECK, Indexes, Triggers, View, RLS, Storage
+-- Complete Runnable Schema for Appendix A (8 Normalized 3NF Tables)
+-- Includes: PK/FK/UNIQUE/CHECK, Indexes, Triggers, View, RPC, RLS, Storage
 -- ============================================================
 
 -- 1. PROFILES (1:1 with auth.users)
@@ -49,6 +49,7 @@ create table public.issue_reports (
   latitude double precision check (latitude is null or (latitude >= -90 and latitude <= 90)),
   longitude double precision check (longitude is null or (longitude >= -180 and longitude <= 180)),
   photo_path text,
+  resolved_photo_path text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   resolved_at timestamptz,
@@ -80,6 +81,17 @@ create table public.notifications (
   created_at timestamptz not null default now()
 );
 
+-- 8. ANNOUNCEMENTS (Barangay Matiao news & advisories)
+create table public.announcements (
+  id bigint generated always as identity primary key,
+  author_id uuid not null references public.profiles(id) on delete cascade,
+  title text not null check (char_length(trim(title)) >= 3),
+  content text not null check (char_length(trim(content)) >= 5),
+  category text not null default 'advisory' check (category in ('advisory', 'maintenance', 'event', 'emergency')),
+  is_pinned boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
 -- Covering Foreign Key & Filter Indexes
 create index idx_profiles_purok_id on public.profiles(purok_id);
 create index idx_issue_reports_user_id on public.issue_reports(user_id);
@@ -89,6 +101,7 @@ create index idx_issue_reports_status on public.issue_reports(status);
 create index idx_report_tags_tag_id on public.report_tags(tag_id);
 create index idx_notifications_user_id on public.notifications(user_id);
 create index idx_notifications_report_id on public.notifications(report_id);
+create index idx_announcements_author_id on public.announcements(author_id);
 
 -- ============================================================
 -- FUNCTIONS & TRIGGERS
@@ -149,6 +162,7 @@ begin
     new.admin_notes := old.admin_notes;
     new.user_id := old.user_id;
     new.resolved_at := old.resolved_at;
+    new.resolved_photo_path := old.resolved_photo_path;
   end if;
   return new;
 end;
@@ -248,7 +262,47 @@ select
 from public.issue_reports;
 
 -- ============================================================
--- ROW LEVEL SECURITY (Enabled on ALL 7 Tables, InitPlan-Optimized)
+-- PRIVACY-SAFE PUBLIC RPC: Community Reports Board (Zero PII)
+-- ============================================================
+create or replace function public.get_public_reports()
+returns table (
+  id bigint,
+  title text,
+  landmark text,
+  description text,
+  severity text,
+  status text,
+  admin_notes text,
+  latitude double precision,
+  longitude double precision,
+  created_at timestamptz,
+  resolved_at timestamptz,
+  purok_name text,
+  category_name text,
+  tags text[]
+)
+language sql stable security definer set search_path = '' as $$
+  select
+    r.id, r.title, r.landmark, r.description, r.severity, r.status,
+    r.admin_notes, r.latitude, r.longitude, r.created_at, r.resolved_at,
+    p.name as purok_name,
+    c.name as category_name,
+    coalesce(
+      (select array_agg(t.name order by t.name)
+       from public.report_tags rt
+       join public.tags t on t.id = rt.tag_id
+       where rt.report_id = r.id),
+      '{}'::text[]
+    ) as tags
+  from public.issue_reports r
+  join public.puroks p on p.id = r.purok_id
+  join public.issue_categories c on c.id = r.category_id
+  where r.status <> 'rejected'
+  order by r.created_at desc;
+$$;
+
+-- ============================================================
+-- ROW LEVEL SECURITY (Enabled on ALL 8 Tables, InitPlan-Optimized)
 -- ============================================================
 alter table public.profiles enable row level security;
 alter table public.puroks enable row level security;
@@ -257,6 +311,7 @@ alter table public.issue_reports enable row level security;
 alter table public.tags enable row level security;
 alter table public.report_tags enable row level security;
 alter table public.notifications enable row level security;
+alter table public.announcements enable row level security;
 
 revoke all on all tables in schema public from anon;
 revoke all on public.v_dashboard_kpis from anon;
@@ -264,6 +319,8 @@ revoke execute on function public.handle_new_user() from public, anon, authentic
 revoke execute on function public.notify_resident_on_status_change() from public, anon, authenticated;
 revoke execute on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated;
+grant select on public.announcements to anon, authenticated;
+grant execute on function public.get_public_reports() to anon, authenticated;
 
 -- PROFILES
 create policy "Users view own profile or admin views all"
@@ -359,6 +416,23 @@ create policy "Users delete own notifications"
   on public.notifications for delete to authenticated
   using ((select auth.uid()) = user_id);
 
+-- ANNOUNCEMENTS
+create policy "Anyone can read barangay announcements"
+  on public.announcements for select to anon, authenticated
+  using (true);
+
+create policy "Admins insert announcements"
+  on public.announcements for insert to authenticated
+  with check ((select public.is_admin()));
+
+create policy "Admins update announcements"
+  on public.announcements for update to authenticated
+  using ((select public.is_admin())) with check ((select public.is_admin()));
+
+create policy "Admins delete announcements"
+  on public.announcements for delete to authenticated
+  using ((select public.is_admin()));
+
 -- ============================================================
 -- PRIVATE STORAGE BUCKET & REALTIME PUBLICATION
 -- ============================================================
@@ -370,9 +444,32 @@ create policy "Residents upload photos to own folder"
   on storage.objects for insert to authenticated
   with check (bucket_id = 'issue-photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
+create policy "Admins upload proof of fix photos"
+  on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'issue-photos'
+    and (storage.foldername(name))[1] = 'resolved'
+    and (select public.is_admin())
+  );
+
 create policy "Residents view own photos or admin views all"
   on storage.objects for select to authenticated
   using (bucket_id = 'issue-photos' and ((storage.foldername(name))[1] = (select auth.uid())::text or (select public.is_admin())));
+
+create policy "View proof of fix photos for own reports or admin"
+  on storage.objects for select to authenticated
+  using (
+    bucket_id = 'issue-photos'
+    and (storage.foldername(name))[1] = 'resolved'
+    and (
+      (select public.is_admin())
+      or exists (
+        select 1 from public.issue_reports r
+        where r.resolved_photo_path = name
+          and r.user_id = (select auth.uid())
+      )
+    )
+  );
 
 create policy "Residents delete own photos or admin deletes any"
   on storage.objects for delete to authenticated
