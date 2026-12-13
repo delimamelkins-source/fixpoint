@@ -48,29 +48,38 @@ export default function ReportCard({
 }) {
   const [updatingStatus, setUpdatingStatus] = useState(false)
   const [signedPhotoUrl, setSignedPhotoUrl] = useState('')
+  const [signedProofUrl, setSignedProofUrl] = useState('')
   const theme = getCardTheme(report)
   const nextAction = NEXT_ACTION[report.status]
 
-  // Fetch a short-lived signed URL from the private 'issue-photos' bucket
+  // Fetch short-lived signed URLs for Reported Photo & Proof-of-Fix Photo
   useEffect(() => {
     let active = true
-    async function loadPhoto() {
-      if (!supabase || !report.photo_path) {
+    async function loadPhotos() {
+      if (!supabase) return
+      if (report.photo_path) {
+        const { data, error } = await supabase.storage
+          .from('issue-photos')
+          .createSignedUrl(report.photo_path, 3600)
+        if (!error && data?.signedUrl && active) setSignedPhotoUrl(data.signedUrl)
+      } else {
         setSignedPhotoUrl('')
-        return
       }
-      const { data, error } = await supabase.storage
-        .from('issue-photos')
-        .createSignedUrl(report.photo_path, 3600)
-      if (!error && data?.signedUrl && active) {
-        setSignedPhotoUrl(data.signedUrl)
+
+      if (report.resolved_photo_path) {
+        const { data, error } = await supabase.storage
+          .from('issue-photos')
+          .createSignedUrl(report.resolved_photo_path, 3600)
+        if (!error && data?.signedUrl && active) setSignedProofUrl(data.signedUrl)
+      } else {
+        setSignedProofUrl('')
       }
     }
-    loadPhoto()
+    loadPhotos()
     return () => {
       active = false
     }
-  }, [report.photo_path])
+  }, [report.photo_path, report.resolved_photo_path])
 
   async function handleStatusChange(nextStatus) {
     if (!onQuickStatusChange || nextStatus === report.status) return
@@ -156,26 +165,54 @@ export default function ReportCard({
           </div>
         </div>
 
-        {/* Private Signed-URL Photo Thumbnail */}
-        {signedPhotoUrl && (
-          <a
-            href={signedPhotoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group relative mt-3 block overflow-hidden rounded-2xl border border-neutral-950/15"
-            title="View full photo"
+        {/* Private Signed-URL Photos: Reported (Before) & Proof of Fix (After) */}
+        {(signedPhotoUrl || signedProofUrl) && (
+          <div
+            className={`mt-3 grid gap-2 ${
+              signedPhotoUrl && signedProofUrl ? 'grid-cols-2' : 'grid-cols-1'
+            }`}
           >
-            <img
-              src={signedPhotoUrl}
-              alt={report.title}
-              loading="lazy"
-              className="h-36 w-full object-cover transition group-hover:scale-[1.02]"
-            />
-            <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-neutral-950/80 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
-              <ExternalLink className="h-2.5 w-2.5" />
-              View Photo
-            </span>
-          </a>
+            {signedPhotoUrl && (
+              <a
+                href={signedPhotoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative block overflow-hidden rounded-2xl border border-neutral-950/15"
+                title="View reported photo"
+              >
+                <img
+                  src={signedPhotoUrl}
+                  alt={report.title}
+                  loading="lazy"
+                  className="h-32 w-full object-cover transition group-hover:scale-[1.02]"
+                />
+                <span className="keep-dark-pill absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-neutral-950/80 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
+                  <ExternalLink className="h-2.5 w-2.5" />
+                  Reported
+                </span>
+              </a>
+            )}
+            {signedProofUrl && (
+              <a
+                href={signedProofUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative block overflow-hidden rounded-2xl border-2 border-neutral-950/40"
+                title="View proof of fix photo"
+              >
+                <img
+                  src={signedProofUrl}
+                  alt={`Proof of fix for ${report.title}`}
+                  loading="lazy"
+                  className="h-32 w-full object-cover transition group-hover:scale-[1.02]"
+                />
+                <span className="keep-dark-pill absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-neutral-950 px-2 py-0.5 text-[10px] font-extrabold text-lime-300">
+                  <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                  Proof of Fix
+                </span>
+              </a>
+            )}
+          </div>
         )}
 
         {/* M:N Hazard Tags */}
