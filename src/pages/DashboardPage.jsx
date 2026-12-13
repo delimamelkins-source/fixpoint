@@ -27,6 +27,7 @@ import {
 } from 'recharts'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { useTheme } from '../context/ThemeContext'
 import ReportCard from '../components/ReportCard'
 
 const STATUS_COLORS = {
@@ -45,6 +46,10 @@ export default function DashboardPage({
   onQuickStatusChange,
 }) {
   const { user, profile, isAdmin } = useAuth()
+  const { isDark } = useTheme()
+  const chartTickColor = isDark ? '#a3a3a3' : '#525252'
+  const chartLabelColor = isDark ? '#e5e5e5' : '#171717'
+  const chartAmberColor = isDark ? '#fcd34d' : '#d97706'
   const [kpis, setKpis] = useState(null)
   const [recentReports, setRecentReports] = useState([])
   const [publicReports, setPublicReports] = useState([])
@@ -237,7 +242,7 @@ export default function DashboardPage({
             to={to}
             className={`block rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-lg transition hover:-translate-y-1 hover:shadow-xl active:scale-[0.98] ${bg}`}
           >
-            <div className="mb-4 hidden sm:flex h-10 w-10 items-center justify-center rounded-full bg-neutral-950 text-white">
+            <div className="keep-dark-pill mb-4 hidden sm:flex h-10 w-10 items-center justify-center rounded-full bg-neutral-950 text-white">
               <Icon className="h-5 w-5" />
             </div>
             <p className="text-3xl font-extrabold tracking-tight sm:text-4xl">
@@ -292,19 +297,19 @@ export default function DashboardPage({
                         .replace('Road Obstruction', 'Obstruction')
                         .replace('Signage/Guardrail', 'Signage')
                     }
-                    tick={{ fill: '#a3a3a3', fontSize: 10 }}
+                    tick={{ fill: chartTickColor, fontSize: 10 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
                     allowDecimals={false}
-                    tick={{ fill: '#a3a3a3', fontSize: 11 }}
+                    tick={{ fill: chartTickColor, fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <Bar
                     dataKey="count"
-                    fill="#fcd34d"
+                    fill={chartAmberColor}
                     radius={[10, 10, 0, 0]}
                     minPointSize={3}
                     isAnimationActive={false}
@@ -312,7 +317,7 @@ export default function DashboardPage({
                     <LabelList
                       dataKey="count"
                       position="top"
-                      fill="#fcd34d"
+                      fill={chartLabelColor}
                       fontSize={12}
                       fontWeight={700}
                     />
@@ -360,13 +365,13 @@ export default function DashboardPage({
                         .replace('Road Obstruction', 'Obstruction')
                         .replace('Signage/Guardrail', 'Signage')
                     }
-                    tick={{ fill: '#a3a3a3', fontSize: 10 }}
+                    tick={{ fill: chartTickColor, fontSize: 10 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
                     allowDecimals={false}
-                    tick={{ fill: '#a3a3a3', fontSize: 11 }}
+                    tick={{ fill: chartTickColor, fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -379,7 +384,7 @@ export default function DashboardPage({
                     <LabelList
                       dataKey="count"
                       position="top"
-                      fill="#e5e5e5"
+                      fill={chartLabelColor}
                       fontSize={12}
                       fontWeight={700}
                     />

@@ -37,6 +37,9 @@ export default function ReportModal({
   const [photoFile, setPhotoFile] = useState(null)
   const [photoPreview, setPhotoPreview] = useState('')
   const [existingPhotoPath, setExistingPhotoPath] = useState(null)
+  const [proofFile, setProofFile] = useState(null)
+  const [proofPreview, setProofPreview] = useState('')
+  const [existingProofPath, setExistingProofPath] = useState(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -64,6 +67,9 @@ export default function ReportModal({
       setPhotoFile(null)
       setPhotoPreview('')
       setExistingPhotoPath(reportToEdit.photo_path || null)
+      setProofFile(null)
+      setProofPreview('')
+      setExistingProofPath(reportToEdit.resolved_photo_path || null)
     } else {
       setTitle('')
       setPurokId(
@@ -86,6 +92,9 @@ export default function ReportModal({
       setPhotoFile(null)
       setPhotoPreview('')
       setExistingPhotoPath(null)
+      setProofFile(null)
+      setProofPreview('')
+      setExistingProofPath(null)
     }
   }, [isOpen, reportToEdit, puroks, categories, profile])
 
@@ -126,11 +135,16 @@ export default function ReportModal({
       setError('Please select both a Purok and an Issue Category.')
       return
     }
+    if (isAdmin && isEditing && status === 'resolved' && !proofFile && !existingProofPath) {
+      setError('Please upload a Proof of Fix photo before marking this report as Resolved.')
+      return
+    }
 
     setSaving(true)
     try {
       let reportId = reportToEdit?.id
       let finalPhotoPath = existingPhotoPath
+      let finalProofPath = existingProofPath
 
       if (photoFile) {
         const optimizedFile = await compressPhoto(photoFile)
@@ -144,6 +158,20 @@ export default function ReportModal({
           })
         if (uploadErr) throw uploadErr
         finalPhotoPath = storagePath
+      }
+
+      if (isAdmin && isEditing && proofFile && reportId) {
+        const optimizedProof = await compressPhoto(proofFile)
+        const ext = (proofFile.name.split('.').pop() || 'jpg').toLowerCase()
+        const proofPath = `resolved/${reportId}/${Date.now()}.${ext}`
+        const { error: proofErr } = await supabase.storage
+          .from('issue-photos')
+          .upload(proofPath, optimizedProof, {
+            cacheControl: '3600',
+            upsert: false,
+          })
+        if (proofErr) throw proofErr
+        finalProofPath = proofPath
       }
 
       const payload = {
@@ -161,6 +189,7 @@ export default function ReportModal({
       if (isAdmin && isEditing) {
         payload.status = status
         payload.admin_notes = adminNotes.trim() || null
+        payload.resolved_photo_path = finalProofPath
       }
 
       if (isEditing) {
@@ -567,6 +596,39 @@ export default function ReportModal({
                   className="w-full rounded-2xl border border-neutral-800 bg-neutral-950 px-4 py-2 text-sm text-white placeholder-neutral-500 outline-none focus:border-lime-300"
                 />
               </div>
+              {status === 'resolved' && (
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-lime-300">
+                    Proof of Fix Photo * (Required for Resolved)
+                  </label>
+                  {proofPreview ? (
+                    <img
+                      src={proofPreview}
+                      alt="Proof preview"
+                      className="mb-2 h-28 w-full rounded-xl object-cover border border-neutral-800"
+                    />
+                  ) : existingProofPath ? (
+                    <p className="mb-1.5 text-[11px] font-semibold text-lime-300">
+                      Proof of Fix photo already attached (choose a file to replace).
+                    </p>
+                  ) : null}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0]
+                      if (!f) return
+                      if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) {
+                        toast.error('Only JPG, PNG, or WebP images are allowed.')
+                        return
+                      }
+                      setProofFile(f)
+                      setProofPreview(URL.createObjectURL(f))
+                    }}
+                    className="block w-full text-xs text-neutral-400 file:mr-3 file:rounded-full file:border-0 file:bg-lime-300 file:px-3.5 file:py-1.5 file:text-xs file:font-extrabold file:text-neutral-950 cursor-pointer"
+                  />
+                </div>
+              )}
             </div>
           )}
 

@@ -26,6 +26,18 @@ const STATUS_LABELS = {
   resolved: 'Fixed',
 }
 
+const PROGRESS_STEPS = [
+  { key: 'reported', label: 'Reported' },
+  { key: 'verified', label: 'Verified' },
+  { key: 'in_progress', label: 'Fixing' },
+  { key: 'resolved', label: 'Fixed' },
+]
+
+function getStepIndex(status) {
+  const idx = PROGRESS_STEPS.findIndex((s) => s.key === status)
+  return idx === -1 ? 0 : idx
+}
+
 function getCardColor(r) {
   if (r.status === 'resolved') return 'bg-lime-300 text-neutral-950'
   if (r.severity === 'high') return 'bg-rose-400 text-neutral-950'
@@ -295,9 +307,39 @@ export default function CommunityPage({ standalone = false }) {
                     ))}
                   </div>
                 )}
+
+                {r.admin_notes && (
+                  <div className="mt-3 rounded-2xl bg-neutral-950/10 p-2.5 text-xs font-medium">
+                    <strong className="font-bold">Barangay Note:</strong> {r.admin_notes}
+                  </div>
+                )}
               </div>
 
-              <div className="mt-4 flex items-center justify-between rounded-full bg-white/90 px-3.5 py-2 text-xs font-bold text-neutral-900">
+              <div className="mt-4 rounded-2xl bg-neutral-950/10 px-3 py-2">
+                <div className="grid grid-cols-4 gap-1.5">
+                  {PROGRESS_STEPS.map((step, i) => {
+                    const reached = i <= getStepIndex(r.status)
+                    return (
+                      <div key={step.key} className="flex flex-col gap-1">
+                        <div
+                          className={`h-1.5 rounded-full ${
+                            reached ? 'bg-neutral-950' : 'bg-neutral-950/20'
+                          }`}
+                        />
+                        <span
+                          className={`text-[10px] font-bold leading-none ${
+                            reached ? 'text-neutral-950' : 'text-neutral-950/45'
+                          }`}
+                        >
+                          {step.label}
+                        </span>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between rounded-full bg-white/90 px-3.5 py-2 text-xs font-bold text-neutral-900">
                 <span>#{r.id}</span>
                 <span className="uppercase">{r.severity}</span>
               </div>

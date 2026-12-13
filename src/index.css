@@ -58,7 +58,7 @@ html:not(.dark) .divide-neutral-800 > :not([hidden]) ~ :not([hidden]),
 html:not(.dark) .divide-neutral-800\/80 > :not([hidden]) ~ :not([hidden]) {
   border-color: #e5e5e5 !important;
 }
-/* Keep dark pills/buttons inside colored ReportCards dark & crisp in light mode */
+/* Keep dark pills/buttons/badges crisp in light mode */
 html:not(.dark) article .bg-neutral-950,
 html:not(.dark) article .bg-neutral-950\/85,
 html:not(.dark) article .bg-neutral-950\/80,
@@ -68,8 +68,16 @@ html:not(.dark) .keep-dark-pill {
 }
 html:not(.dark) article .bg-neutral-950 .text-white,
 html:not(.dark) article .text-white,
-html:not(.dark) .keep-dark-pill .text-white {
+html:not(.dark) .keep-dark-pill,
+html:not(.dark) .keep-dark-pill .text-white,
+html:not(.dark) .bg-rose-500 {
   color: #ffffff !important;
+}
+html:not(.dark) .keep-dark-pill .text-lime-300 {
+  color: #bef264 !important;
+}
+html:not(.dark) .keep-dark-pill .text-amber-300 {
+  color: #fcd34d !important;
 }
 html:not(.dark) input,
 html:not(.dark) textarea,
@@ -102,6 +110,7 @@ html:not(.dark) article select {
     color: #111111 !important;
   }
   header,
+  aside,
   nav,
   button,
   select,

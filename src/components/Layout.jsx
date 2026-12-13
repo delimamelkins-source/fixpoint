@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard,
   ClipboardList,
@@ -45,7 +45,14 @@ export default function Layout({ onOpenCreate }) {
     <div className="flex h-full w-24 flex-col justify-between border-r border-neutral-800 bg-neutral-900 select-none">
       <div>
         {/* Top Logo Tile */}
-        <div className="flex h-16 items-center justify-center border-b border-neutral-800">
+        <Link
+          to="/"
+          onClick={() => {
+            if (isMobile) setMobileOpen(false)
+          }}
+          className="flex h-16 items-center justify-center border-b border-neutral-800 transition hover:bg-neutral-800/40"
+          title="Go to Dashboard"
+        >
           <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-sm">
             <img
               src="/fixpoint-logo.png"
@@ -53,7 +60,7 @@ export default function Layout({ onOpenCreate }) {
               className="h-full w-full object-contain"
             />
           </div>
-        </div>
+        </Link>
 
         {/* Stacked Icon-over-Label Nav Rail */}
         <nav className="py-2">
