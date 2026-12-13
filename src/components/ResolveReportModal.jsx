@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { X, Camera, CheckCircle2, Loader2, AlertCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { supabase } from '../lib/supabase'
+import { compressPhoto } from '../utils/compressPhoto'
 
 export default function ResolveReportModal({ report, onClose, onResolved }) {
   const [photoFile, setPhotoFile] = useState(null)
@@ -37,8 +38,8 @@ export default function ResolveReportModal({ report, onClose, onResolved }) {
       setError('Only JPG, PNG, or WebP images are allowed.')
       return
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setError('Proof photo must be 5 MB or smaller.')
+    if (file.size > 15 * 1024 * 1024) {
+      setError('Proof photo must be 15 MB or smaller (auto-compressed on upload).')
       return
     }
     setError('')
@@ -60,11 +61,12 @@ export default function ResolveReportModal({ report, onClose, onResolved }) {
       let resolvedPath = report.resolved_photo_path || null
 
       if (photoFile) {
+        const optimizedFile = await compressPhoto(photoFile)
         const ext = (photoFile.name.split('.').pop() || 'jpg').toLowerCase()
         const storagePath = `resolved/${report.id}/${Date.now()}.${ext}`
         const { error: uploadErr } = await supabase.storage
           .from('issue-photos')
-          .upload(storagePath, photoFile, {
+          .upload(storagePath, optimizedFile, {
             cacheControl: '3600',
             upsert: false,
           })

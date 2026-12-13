@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import MatiaoMap from './MatiaoMap'
+import { compressPhoto } from '../utils/compressPhoto'
 
 const SEVERITIES = ['low', 'medium', 'high']
 const STATUSES = ['reported', 'verified', 'in_progress', 'resolved', 'rejected']
@@ -132,11 +133,12 @@ export default function ReportModal({
       let finalPhotoPath = existingPhotoPath
 
       if (photoFile) {
+        const optimizedFile = await compressPhoto(photoFile)
         const ext = (photoFile.name.split('.').pop() || 'jpg').toLowerCase()
         const storagePath = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
         const { error: uploadErr } = await supabase.storage
           .from('issue-photos')
-          .upload(storagePath, photoFile, {
+          .upload(storagePath, optimizedFile, {
             cacheControl: '3600',
             upsert: false,
           })
@@ -217,8 +219,8 @@ export default function ReportModal({
       toast.error('Only JPG, PNG, or WebP images are allowed.')
       return
     }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Photo must be 5 MB or smaller.')
+    if (file.size > 15 * 1024 * 1024) {
+      toast.error('Photo must be 15 MB or smaller (auto-compressed on upload).')
       return
     }
     setPhotoFile(file)

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { MapPin, Calendar, Tag, Pencil, Trash2, MessageSquare, ArrowRight, Check, Loader2, ExternalLink } from 'lucide-react'
+import { MapPin, Calendar, Tag, Pencil, Trash2, MessageSquare, ArrowRight, Check, Loader2, Maximize2 } from 'lucide-react'
+import Lightbox from 'yet-another-react-lightbox'
+import 'yet-another-react-lightbox/styles.css'
 import { supabase } from '../lib/supabase'
 
 const STATUS_LABELS = {
@@ -49,8 +51,14 @@ export default function ReportCard({
   const [updatingStatus, setUpdatingStatus] = useState(false)
   const [signedPhotoUrl, setSignedPhotoUrl] = useState('')
   const [signedProofUrl, setSignedProofUrl] = useState('')
+  const [lightboxIndex, setLightboxIndex] = useState(-1)
   const theme = getCardTheme(report)
   const nextAction = NEXT_ACTION[report.status]
+
+  const lightboxSlides = [
+    ...(signedPhotoUrl ? [{ src: signedPhotoUrl, alt: `${report.title} (Reported)` }] : []),
+    ...(signedProofUrl ? [{ src: signedProofUrl, alt: `${report.title} (Proof of Fix)` }] : []),
+  ]
 
   // Fetch short-lived signed URLs for Reported Photo & Proof-of-Fix Photo
   useEffect(() => {
@@ -173,47 +181,52 @@ export default function ReportCard({
             }`}
           >
             {signedPhotoUrl && (
-              <a
-                href={signedPhotoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative block overflow-hidden rounded-2xl border border-neutral-950/15"
-                title="View reported photo"
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(0)}
+                className="group relative block w-full overflow-hidden rounded-2xl border border-neutral-950/15 cursor-pointer"
+                title="Click to inspect full photo"
               >
                 <img
                   src={signedPhotoUrl}
                   alt={report.title}
                   loading="lazy"
-                  className="h-32 w-full object-cover transition group-hover:scale-[1.02]"
+                  className="h-32 w-full object-cover transition group-hover:scale-[1.03]"
                 />
                 <span className="keep-dark-pill absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-neutral-950/80 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
-                  <ExternalLink className="h-2.5 w-2.5" />
+                  <Maximize2 className="h-2.5 w-2.5" />
                   Reported
                 </span>
-              </a>
+              </button>
             )}
             {signedProofUrl && (
-              <a
-                href={signedProofUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative block overflow-hidden rounded-2xl border-2 border-neutral-950/40"
-                title="View proof of fix photo"
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(signedPhotoUrl ? 1 : 0)}
+                className="group relative block w-full overflow-hidden rounded-2xl border-2 border-neutral-950/40 cursor-pointer"
+                title="Click to inspect proof of fix"
               >
                 <img
                   src={signedProofUrl}
                   alt={`Proof of fix for ${report.title}`}
                   loading="lazy"
-                  className="h-32 w-full object-cover transition group-hover:scale-[1.02]"
+                  className="h-32 w-full object-cover transition group-hover:scale-[1.03]"
                 />
                 <span className="keep-dark-pill absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-neutral-950 px-2 py-0.5 text-[10px] font-extrabold text-lime-300">
                   <Check className="h-2.5 w-2.5" strokeWidth={3} />
                   Proof of Fix
                 </span>
-              </a>
+              </button>
             )}
           </div>
         )}
+
+        <Lightbox
+          open={lightboxIndex >= 0}
+          close={() => setLightboxIndex(-1)}
+          index={lightboxIndex >= 0 ? lightboxIndex : 0}
+          slides={lightboxSlides}
+        />
 
         {/* M:N Hazard Tags */}
         {tags.length > 0 && (

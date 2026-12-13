@@ -10,13 +10,15 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.0",
+    "browser-image-compression": "^2.0.2",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.1.0",
     "recharts": "^3.11.3",
-    "sonner": "^2.0.8"
+    "sonner": "^2.0.8",
+    "yet-another-react-lightbox": "^3.33.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.6",
