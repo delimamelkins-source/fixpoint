@@ -105,19 +105,19 @@ export default function BarangayChatbot() {
 
   return (
     <>
-      {/* Floating Chat Button (bottom-left on mobile to avoid +Report FAB; bottom-right on desktop) */}
+      {/* Floating Chat Button */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         title="Barangay Matiao Assistant"
-        className="keep-dark-pill fixed bottom-20 left-4 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-neutral-700 bg-neutral-900 text-amber-300 shadow-2xl shadow-black/50 transition hover:scale-105 md:bottom-6 md:left-auto md:right-6 cursor-pointer"
+        className="keep-dark-pill fixed bottom-5 left-4 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-neutral-700 bg-neutral-900 text-amber-300 shadow-2xl shadow-black/50 transition hover:scale-105 md:bottom-6 md:left-auto md:right-6 cursor-pointer"
       >
         {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
       </button>
 
       {/* Chat Drawer */}
       {open && (
-        <div className="fixed bottom-36 left-4 right-4 z-50 flex max-h-[70vh] flex-col overflow-hidden rounded-3xl border border-neutral-800 bg-neutral-900 shadow-2xl shadow-black/70 md:bottom-20 md:left-auto md:right-6 md:w-96">
+        <div className="fixed bottom-20 left-4 right-4 z-50 flex max-h-[70vh] flex-col overflow-hidden rounded-3xl border border-neutral-800 bg-neutral-900 shadow-2xl shadow-black/70 md:bottom-20 md:left-auto md:right-6 md:w-96">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-neutral-800 bg-amber-300 px-4 py-3 text-neutral-950">
             <div className="flex items-center gap-2">
